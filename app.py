@@ -5,6 +5,7 @@ import plotly.graph_objects as go
 from sklearn.ensemble import RandomForestClassifier
 import time
 import os
+from generate_data import generate_sensor_data
 
 st.set_page_config(page_title="Predictive Maintenance", page_icon="⚙️", layout="wide")
 
@@ -76,7 +77,7 @@ DATA_FILE = "data/sensor_log.csv"
 @st.cache_resource
 def train_model():
     if not os.path.exists(DATA_FILE):
-        return None, None
+        generate_sensor_data()
     df = pd.read_csv(DATA_FILE)
     X = df[['temperature_c', 'vibration_mm_s', 'rotor_speed_rpm']]
     y = df['failure_risk']
@@ -88,7 +89,7 @@ def train_model():
 clf, df = train_model()
 
 if clf is None:
-    st.error("Data not found. Please run `python generate_data.py` first.")
+    st.error("Model failed to train.")
     st.stop()
 
 # Layout
